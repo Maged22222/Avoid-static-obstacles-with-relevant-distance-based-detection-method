@@ -1,4 +1,4 @@
-function [jointConfigs, taskPos] = danamic13()
+
 %% Setup
 clc, close all
 
@@ -24,7 +24,7 @@ numJoints = numel(puma.homeConfiguration);
 dt = 0.01; % Time step
 desiredSpeed = 1; % Desired speed (m/s)
 timeVector = 0:dt:desiredSpeed; % Initial time vector
-changValues = 30;
+obstacleCaught = false; % Flag for dynamic obstacle catching via imaginary obstacle
 
 % Initial waypoints
 startPoint = [0.6; -0.2; 0.6];
@@ -56,19 +56,6 @@ colseToCollision = 0;
 % Initialize trajectory
 %% Generate a smooth trajectory between start and end points
 [taskPos, taskVel, taskAcc] = quinticpolytraj([startPoint, endPoint], [0, desiredSpeed], timeVector);
-
-% Calculate cumulative distances for all points
-cumulativeDistancesForAllPointsOrginal = zeros(1, numel(timeVector));
-for j = 2:numel(timeVector)
-    % Compute Euclidean distance between consecutive points
-    distance = norm(taskPos(:, j) - taskPos(:, j - 1));
-    cumulativeDistancesForAllPointsOrginal(j) = cumulativeDistancesForAllPointsOrginal(j - 1) + distance;
-end
-ee1 = diff(cumulativeDistancesForAllPointsOrginal);
-ee1 = [0, ee1];
-
-cumulativepercentageForAllPointsOrginal = cumulativeDistancesForAllPointsOrginal / cumulativeDistancesForAllPointsOrginal(end);
-
 %% Visualization setup
 
 [config, info] = ik(eeName, trvec2tform(taskPos(:, 1)'), ikWeights, ikInitGuess);
@@ -91,9 +78,9 @@ jointJerks = zeros(numel(timeVector), numJoints);
 
 %% Main Loop: Dynamic Trajectory Update
 for tIdx = 1:numel(timeVector)
-    % Dynamic waypoint update and replanning
-    [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes] = ...
-        updateDynamicWaypoints(tIdx, changValues, taskPos, taskVel, taskAcc, ...
+    % Dynamic waypoint update and replanning based on imaginary obstacle intersection
+    [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
+        updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
                                newwaypoints, endPoint, intersectwaypoints, ...
                                intersectwaypointTimes, timeVector);
 
@@ -120,7 +107,7 @@ for tIdx = 1:numel(timeVector)
     [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, colseToCollision] = ...
         handleCollisionAvoidance(isCollision, hasNaN, tIdx, puma, jointConfigs, eeName, ...
                                  colseToCollision, imagnaryobstacle, obstacle, config, ...
-                                 rowsToCheck, colsToCheck, newWaypoint, ...
+                                 rowsToCheck, colsToCheck, endPoint, ...
                                  taskPos, taskVel, taskAcc, intersectwaypoints, ...
                                  intersectwaypointTimes, timeVector);
 
@@ -139,4 +126,6 @@ disp(['Total Execution Time: ', num2str(elapsedTime), ' seconds']);
 
 PlotDynamicTrajectoriesNumericalDifferentiation(puma, jointConfigs', timeVector, eeName, angleThreshold, intersectwaypoints, intersectwaypointTimes);
 
-end
+
+
+

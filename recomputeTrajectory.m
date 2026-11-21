@@ -1,34 +1,22 @@
-function [ taskPos,taskVel,taskAcc] = recomputeTrajectory13(taskPos, taskVel, taskAcc, waypoints, timeVector,tIdx,timeVectorall)
+function [ taskPos,taskVel,taskAcc] = recomputeTrajectory(taskPos, taskVel, taskAcc, waypoints, timeVector,tIdx,timeVectorall)
    
      currentVel=taskVel(:, tIdx:end);
      currentAcc= taskAcc(:, tIdx:end);    
     equvelenttime= timeVector(end)-timeVector(1);      
     newTimeVector = linspace(0,  equvelenttime, numel(timeVector));
    
-    % compute trajectory using quintic polynomial
+    % compute trajectory 
     [taskPosPrimary, ~, ~] = quinticpolytraj([waypoints(:,1),waypoints(:,end) ], [0,   equvelenttime], newTimeVector, ...
         'VelocityBoundaryCondition', [currentVel(:,1), [0; 0; 0]], ...
         'AccelerationBoundaryCondition', [currentAcc(:,1), [0; 0; 0]]);
 
-   % Calculate cumulative distances for all points
-cumulativeDistancesForAllPointsOrginal = zeros(1, numel(timeVector));
-for j = 2:numel(timeVector)
-    % Compute Euclidean distance between consecutive points
-    distance = norm(taskPosPrimary(:, j) - taskPosPrimary(:, j - 1));
-    cumulativeDistancesForAllPointsOrginal(j) = cumulativeDistancesForAllPointsOrginal(j - 1) + distance;
-end
-cumulativepercentageForAllPointsOrginal = cumulativeDistancesForAllPointsOrginal / cumulativeDistancesForAllPointsOrginal(end);
-     
     newwaypointTimes = linspace(0, equvelenttime, size( waypoints, 2));
     
-   
-  % Number of intermediate points between each pair
 numIntermediatePoints = 0; 
 internewWaypoints = [];
 internewWaypointTimes = [];
 
 for i = 1:size( waypoints, 2)- 1
-    % Linearly interpolate between consecutive waypoints
     intermediatePoints = linspace(0, 1, numIntermediatePoints + 2);
     for j = 1:numel(intermediatePoints)
         tau = intermediatePoints(j);
@@ -37,44 +25,41 @@ for i = 1:size( waypoints, 2)- 1
     end
 end
 
-% Remove duplicate times and waypoints
+% Remove duplicate 
 [uniqueTimes, uniqueIdx] = unique(internewWaypointTimes, 'stable');
 internewWaypointTimes = uniqueTimes;
 internewWaypoints = internewWaypoints(:, uniqueIdx);
 
-% recalculye for the internewWaypointTimes
 PointsBTWwaypointsTimes = ones(1,numel( newTimeVector)).* equvelenttime;  
-PointsBTWwaypointsTimes=PointsBTWwaypointsTimes.*cumulativepercentageForAllPointsOrginal;
+%PointsBTWwaypointsTimes=PointsBTWwaypointsTimes.*cumulativepercentageForAllPointsOrginal;
 
 
-%% Use spline interpolation with the corrected waypoints and times
+%% Use spline interpolation 
 splineX = spline(internewWaypointTimes, internewWaypoints(1, :));
 splineY = spline(internewWaypointTimes, internewWaypoints(2, :));
 splineZ = spline(internewWaypointTimes, internewWaypoints(3, :));
 
-% Evaluate the position at every point
+% Evaluate the position 
 taskPosPrimary = zeros(3, numel(PointsBTWwaypointsTimes));
 taskPosPrimary(1, :) = ppval(splineX, PointsBTWwaypointsTimes);
 taskPosPrimary(2, :) = ppval(splineY, PointsBTWwaypointsTimes);
 taskPosPrimary(3, :) = ppval(splineZ, PointsBTWwaypointsTimes);
 
-% Compute the first derivative (velocity) for each dimension
-splineX_vel = fnder(splineX, 1); % First derivative of X
-splineY_vel = fnder(splineY, 1); % First derivative of Y
-splineZ_vel = fnder(splineZ, 1); % First derivative of Z
+splineX_vel = fnder(splineX, 1); 
+splineY_vel = fnder(splineY, 1); 
+splineZ_vel = fnder(splineZ, 1); 
 
-% Evaluate the velocity at every point
+% Evaluate the velocity 
 taskVelspline = zeros(3, numel(PointsBTWwaypointsTimes));
 taskVelspline(1, :) = ppval(splineX_vel, PointsBTWwaypointsTimes);
 taskVelspline(2, :) = ppval(splineY_vel, PointsBTWwaypointsTimes);
 taskVelspline(3, :) = ppval(splineZ_vel, PointsBTWwaypointsTimes);
 
-% Compute the second derivative (acceleration) for each dimension
-splineX_acc = fnder(splineX, 2); % Second derivative of X
-splineY_acc = fnder(splineY, 2); % Second derivative of Y
-splineZ_acc = fnder(splineZ, 2); % Second derivative of Z
+splineX_acc = fnder(splineX, 2); 
+splineY_acc = fnder(splineY, 2); 
+splineZ_acc = fnder(splineZ, 2); 
 
-% Evaluate the acceleration at every point
+% Evaluate the acceleration 
 taskAccspline = zeros(3, numel(PointsBTWwaypointsTimes));
 taskAccspline(1, :) = ppval(splineX_acc, PointsBTWwaypointsTimes);
 taskAccspline(2, :) = ppval(splineY_acc, PointsBTWwaypointsTimes);
@@ -83,27 +68,25 @@ taskAccspline(3, :) = ppval(splineZ_acc, PointsBTWwaypointsTimes);
 
          
       
-closestIndices = zeros(1, size(internewWaypoints, 2)); % To store indices of closest points
-VelocityBoundaryCondition = zeros(3, size(internewWaypoints, 2)); % To store velocities
-AccelerationBoundaryCondition = zeros(3,size(internewWaypoints, 2)); % To store accelerations
+closestIndices = zeros(1, size(internewWaypoints, 2)); 
+VelocityBoundaryCondition = zeros(3, size(internewWaypoints, 2)); 
+AccelerationBoundaryCondition = zeros(3,size(internewWaypoints, 2)); 
 VelocityBoundaryCondition(:,1)=currentVel(:,1);
 AccelerationBoundaryCondition(:,1)=currentAcc(:,1);
 VelocityBoundaryCondition(:,end)=currentVel(:,end);
 AccelerationBoundaryCondition(:,end)=currentAcc(:,end);
  
-% Loop through each target point
+
 for i = 2:(size(internewWaypoints, 2)-1)
-    % Extract the current target point
+
     targetPoint = internewWaypoints(:, i);
     
-    % Find the closest point in taskPos
-    distances = sqrt(sum((taskPosPrimary - targetPoint).^2, 1)); % Compute Euclidean distances
-    [~, closestIdx] = min(distances); % Find the index of the minimum distance
+    distances = sqrt(sum((taskPosPrimary - targetPoint).^2, 1)); 
+    [~, closestIdx] = min(distances); 
     
-    % Store the index of the closest point
+    
     closestIndices(i) = closestIdx;
     
-    % Extract velocity and acceleration at the closest point
     VelocityBoundaryCondition(:, i) = taskVelspline(:, closestIdx);
     AccelerationBoundaryCondition(:, i) = taskAccspline(:, closestIdx);
 end

@@ -27,12 +27,12 @@ function [ikInitGuess, jointConfigs, jointVelocities, jointAccelerations, jointJ
 %   jointJerks         - Updated joint jerks
 
     if strcmp(info.Status, 'success')
-        ikInitGuess = config; % Update initial guess for next step
+        ikInitGuess = config; 
         jointConfigs(tIdx, :) = config;
         if tIdx > 1
             jointVelocities(tIdx, :) = (jointConfigs(tIdx, :) - jointConfigs(tIdx - 1, :)) / dt;
             jointAccelerations(tIdx, :) = (jointVelocities(tIdx, :) - jointVelocities(tIdx - 1, :)) / dt;
-            % Compute joint jerks
+          
             jointJerks(tIdx, :) = (jointAccelerations(tIdx, :) - jointAccelerations(tIdx - 1, :)) / dt;
         end
 
@@ -47,6 +47,6 @@ function [ikInitGuess, jointConfigs, jointVelocities, jointAccelerations, jointJ
         drawnow;
     else
         warning('IK solver failed at time step %d', tIdx);
-        jointConfigs(tIdx, :) = ikInitGuess; % Use last valid config
+        jointConfigs(tIdx, :) = ikInitGuess; 
     end
 end

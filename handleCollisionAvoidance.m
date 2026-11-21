@@ -1,7 +1,7 @@
 function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, colseToCollision] = ...
     handleCollisionAvoidance(isCollision, hasNaN, tIdx, puma, jointConfigs, eeName, ...
                              colseToCollision, imagnaryobstacle, obstacle, config, ...
-                             rowsToCheck, colsToCheck, newWaypoint, ...
+                             rowsToCheck, colsToCheck, endPoint, ...
                              taskPos, taskVel, taskAcc, intersectwaypoints, ...
                              intersectwaypointTimes, timeVector)
 % HANDLECOLLISIONAVOIDANCE Detects collision proximity and adjusts trajectory
@@ -49,16 +49,15 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
         end
 
         newLinkEndpoint = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
-        waypoints = [taskPos(:, tIdx), newLinkEndpoint', newWaypoint]; % Update waypoints
+        % Update waypoints
+        waypoints = [taskPos(:, tIdx), newLinkEndpoint', endPoint]; 
 
         plot3(waypoints(1), waypoints(2), waypoints(3), 'ro', 'MarkerSize', 10, 'LineWidth', 10);
-
-        % Update intersect waypoints
         intersectwaypoints = [intersectwaypoints, waypoints(:, 1)];
         intersectwaypointTimes = [intersectwaypointTimes, timeVector(tIdx)];
 
         % Recompute trajectory
-        [taskPos, taskVel, taskAcc] = recomputeTrajectory13(taskPos, taskVel, taskAcc, waypoints, timeVector(tIdx:end), tIdx, timeVector);
+        [taskPos, taskVel, taskAcc] = recomputeTrajectory(taskPos, taskVel, taskAcc, waypoints, timeVector(tIdx:end), tIdx, timeVector);
         colseToCollision = 1;
     end
 end
