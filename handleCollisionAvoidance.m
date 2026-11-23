@@ -16,7 +16,7 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
 %   colseToCollision       - Flag tracking collision alert state (0 or 1)
 %   imagnaryobstacle       - Expanded collision sphere for early warning
 %   obstacle               - Actual collision obstacle
-%   config                 - Current joint configuration from IK
+
 %   rowsToCheck            - Body indices to check in collision result
 %   colsToCheck            - Obstacle indices to check in collision result
 %   newWaypoint            - Safe recovery destination waypoint
