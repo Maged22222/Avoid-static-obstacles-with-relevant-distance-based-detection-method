@@ -1,7 +1,7 @@
 function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
     updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
                            newwaypoints, endPoint, intersectwaypoints, intersectwaypointTimes, timeVector, eeName)
-% UPDATEDYNAMICWAYPOINTS Dynamically catches obstacles for eeName ('link7') and recomputes trajectory
+
 
     if nargin < 12 || isempty(eeName)
         eeName = 'link7';
