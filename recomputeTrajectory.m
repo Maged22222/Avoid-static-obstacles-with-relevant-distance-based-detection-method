@@ -31,7 +31,7 @@ internewWaypointTimes = uniqueTimes;
 internewWaypoints = internewWaypoints(:, uniqueIdx);
 
 PointsBTWwaypointsTimes = ones(1,numel( newTimeVector)).* equvelenttime;  
-%PointsBTWwaypointsTimes=PointsBTWwaypointsTimes.*cumulativepercentageForAllPointsOrginal;
+
 
 
 %% Use spline interpolation 

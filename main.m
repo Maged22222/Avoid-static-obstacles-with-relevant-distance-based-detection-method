@@ -78,11 +78,11 @@ jointJerks = zeros(numel(timeVector), numJoints);
 
 %% Main Loop: Dynamic Trajectory Update
 for tIdx = 1:numel(timeVector)
-    % Dynamic waypoint update and replanning based on imaginary obstacle intersection
+    % Dynamic waypoint update and replanning based on imaginary obstacle intersection (just with eeName = 'link7')
     [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
         updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
                                newwaypoints, endPoint, intersectwaypoints, ...
-                               intersectwaypointTimes, timeVector);
+                               intersectwaypointTimes, timeVector, eeName);
 
     % Compute target pose
     tgtPose = trvec2tform(taskPos(:, tIdx)');
