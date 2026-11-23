@@ -3,10 +3,6 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
                            newwaypoints, endPoint, intersectwaypoints, intersectwaypointTimes, timeVector, eeName)
 
 
-    if nargin < 12 || isempty(eeName)
-        eeName = 'link7';
-    end
-
     % Extract obstacle center and radius
     obsCenter = imagnaryobstacle.Pose(1:3, 4);
     obsRadius = imagnaryobstacle.Radius;
