@@ -35,9 +35,11 @@ PointsBTWwaypointsTimes = ones(1,numel( newTimeVector)).* equvelenttime;
 
 
 %% Use spline interpolation 
-splineX = spline(internewWaypointTimes, internewWaypoints(1, :));
-splineY = spline(internewWaypointTimes, internewWaypoints(2, :));
-splineZ = spline(internewWaypointTimes, internewWaypoints(3, :));
+
+trajectoryTypes = {'clamped', 'second', 'periodic', 'variational', 'not-a-knot'};
+typeIdx = 1; % 1 for 'clamped', 2 for 'second', 3 for 'periodic', 4 for 'variational', 5 for 'not-a-knot'
+selectedType = trajectoryTypes{typeIdx};
+[splineX, splineY, splineZ] = make_spline_switch(internewWaypointTimes, internewWaypoints, selectedType, [0 0]);
 
 % Evaluate the position 
 taskPosPrimary = zeros(3, numel(PointsBTWwaypointsTimes));
@@ -136,4 +138,49 @@ end
         grid on;
  plot3(internewWaypoints(1, :),internewWaypoints(2, :), internewWaypoints(3, :), 'b', 'LineWidth', 1.5);   
  plot3(internewWaypoints(1, :),internewWaypoints(2, :),internewWaypoints(3, :), 'o', 'LineWidth', 1.5);   
+
+end
+
+function [splineX, splineY, splineZ] = make_spline_switch(internewWaypointTimes, internewWaypoints, bc_type, bc_values)
+    if nargin < 4 || isempty(bc_values)
+        bc_values = [0 0];
+    end
+
+    switch lower(bc_type)
+        case 'second'
+            splineX = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(1,:), bc_values(2)], 'second');
+            splineY = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(2,:), bc_values(2)], 'second');
+            splineZ = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(3,:), bc_values(2)], 'second');
+
+        case 'clamped'
+            splineX = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(1,:), bc_values(2)], 'clamped');
+            splineY = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(2,:), bc_values(2)], 'clamped');
+            splineZ = csape(internewWaypointTimes, [bc_values(1), internewWaypoints(3,:), bc_values(2)], 'clamped');
+
+        case 'periodic'
+            if norm(internewWaypoints(:, 1) - internewWaypoints(:, end)) > 1e-5
+                warning('Periodic spline requires first and last waypoint to match. Using not-a-knot as fallback.');
+                splineX = csape(internewWaypointTimes, internewWaypoints(1,:), 'not-a-knot');
+                splineY = csape(internewWaypointTimes, internewWaypoints(2,:), 'not-a-knot');
+                splineZ = csape(internewWaypointTimes, internewWaypoints(3,:), 'not-a-knot');
+            else
+                splineX = csape(internewWaypointTimes, internewWaypoints(1,:), 'periodic');
+                splineY = csape(internewWaypointTimes, internewWaypoints(2,:), 'periodic');
+                splineZ = csape(internewWaypointTimes, internewWaypoints(3,:), 'periodic');
+            end
+
+        case 'variational'
+            splineX = csape(internewWaypointTimes, internewWaypoints(1,:), 'variational');
+            splineY = csape(internewWaypointTimes, internewWaypoints(2,:), 'variational');
+            splineZ = csape(internewWaypointTimes, internewWaypoints(3,:), 'variational');
+
+        case 'not-a-knot'
+            splineX = csape(internewWaypointTimes, internewWaypoints(1,:), 'not-a-knot');
+            splineY = csape(internewWaypointTimes, internewWaypoints(2,:), 'not-a-knot');
+            splineZ = csape(internewWaypointTimes, internewWaypoints(3,:), 'not-a-knot');
+
+        otherwise
+            error('Unknown boundary condition type: %s', bc_type);
+    end
+end   
  

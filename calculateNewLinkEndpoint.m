@@ -34,10 +34,6 @@ function newLinkEndpointfirst = calculateNewLinkEndpoint(puma, config, witnessPt
         plot3(robotContactPoint(1), robotContactPoint(2), robotContactPoint(3), 'ro', 'MarkerSize', 10, 'LineWidth', 10);
     end
 
-    % Plot tragetPosition so it is clearly visible
-    plot3(tragetPosition(1), tragetPosition(2), tragetPosition(3), 'mp', 'MarkerSize', 14, 'MarkerFaceColor', 'y', 'LineWidth', 2);
-    text(tragetPosition(1), tragetPosition(2), tragetPosition(3) + 0.04, ' targetPosition', 'FontSize', 10, 'FontWeight', 'bold', 'Color', 'm');
-
     VectorTargetTOEndpoint = joint7Position - robotContactPoint; 
     vecNorm = norm(VectorTargetTOEndpoint);
     if vecNorm == 0 || isnan(vecNorm)

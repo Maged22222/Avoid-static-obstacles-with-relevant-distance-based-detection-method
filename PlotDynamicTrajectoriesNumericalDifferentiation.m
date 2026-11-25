@@ -230,15 +230,12 @@ grid on;
     if ~isempty(waypoints)
       plot3(waypoints(1, :), waypoints(2, :), waypoints(3, :), 'ro', 'MarkerSize', 6); % Mark waypoints
     end
-    tragetPosition = [-0.2, -0.6, 0.5];
-    plot3(tragetPosition(1), tragetPosition(2), tragetPosition(3), 'mp', 'MarkerSize', 14, 'MarkerFaceColor', 'y', 'LineWidth', 2);
-    text(tragetPosition(1), tragetPosition(2), tragetPosition(3) + 0.04, ' targetPosition', 'FontSize', 10, 'FontWeight', 'bold', 'Color', 'm');
     title('End-Effector Task-Space Trajectory');
     xlabel('X (m)');
     ylabel('Y (m)');
     zlabel('Z (m)');
     grid on;
-    legend('Trajectory', 'Waypoints', 'targetPosition');
+    legend('Trajectory', 'Waypoints');
 
     % Plot joint-space results
     for i = 1:numJoints

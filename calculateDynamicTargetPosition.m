@@ -53,13 +53,4 @@ function tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPt
     else
         tragetPosition = cand2;
     end
-
-    % Visualize the perpendicular line from obstacle center to target position
-    plot3([obsCenter(1), tragetPosition(1)], ...
-          [obsCenter(2), tragetPosition(2)], ...
-          [obsCenter(3), tragetPosition(3)], 'm--', 'LineWidth', 2);
-    plot3(tragetPosition(1), tragetPosition(2), tragetPosition(3), 'mp', ...
-          'MarkerSize', 14, 'MarkerFaceColor', 'y', 'LineWidth', 2);
-    text(tragetPosition(1), tragetPosition(2), tragetPosition(3) + 0.04, ...
-         ' dynamicTarget', 'FontSize', 10, 'FontWeight', 'bold', 'Color', 'm');
 end

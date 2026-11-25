@@ -47,11 +47,11 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
 
         %tragetPosition = [-0.2, -0.55, 0.5];
         %tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
-        tragetPosition = calculateDynamicTargetPosition2(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
+        tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
 
         newLinkEndpoint = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
         % Update waypoints
-        waypoints = [taskPos(:, tIdx), newLinkEndpoint', endPoint]; 
+        waypoints = [taskPos(:, tIdx), tragetPosition', endPoint]; 
 
         plot3(waypoints(1), waypoints(2), waypoints(3), 'ro', 'MarkerSize', 10, 'LineWidth', 10);
         intersectwaypoints = [intersectwaypoints, waypoints(:, 1)];

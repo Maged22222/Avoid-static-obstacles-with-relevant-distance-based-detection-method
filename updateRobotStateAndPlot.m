@@ -41,11 +41,6 @@ function [ikInitGuess, jointConfigs, jointVelocities, jointAccelerations, jointJ
         hold on;
         show(obstacle);
 
-        % Plot targetPosition so it remains visible throughout animation
-        tragetPosition = [-0.2, -0.6, 0.5];
-        plot3(tragetPosition(1), tragetPosition(2), tragetPosition(3), 'mp', 'MarkerSize', 12, 'MarkerFaceColor', 'y', 'LineWidth', 2);
-        text(tragetPosition(1), tragetPosition(2), tragetPosition(3) + 0.04, ' targetPosition', 'FontSize', 9, 'FontWeight', 'bold', 'Color', 'm');
-
         plot3(taskPos(1, 1:tIdx), taskPos(2, 1:tIdx), taskPos(3, 1:tIdx), '-', 'LineWidth', 1.5);
         grid on;
         title(['Time: ', num2str(timeVector(tIdx)), ' s']);
