@@ -38,15 +38,16 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
     if any(isCollision) && hasNaN
         warning('Collision detected at time step %d. Adjusting trajectory...', tIdx);
 
-        tragetPosition = [-0.2, -0.55, 0.5];
-        tformcollision = getTransform(puma, jointConfigs(tIdx-1, :), eeName);
-
         % Check for collisions
         if colseToCollision == 0
             [isCollision2, sepDist, witnessPts2] = checkCollision(puma, jointConfigs(tIdx-1, :), {imagnaryobstacle}, 'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
         else
             [isCollision2, sepDist, witnessPts2] = checkCollision(puma, jointConfigs(tIdx-1, :), {obstacle}, 'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
         end
+
+        %tragetPosition = [-0.2, -0.55, 0.5];
+        %tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
+        tragetPosition = calculateDynamicTargetPosition2(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
 
         newLinkEndpoint = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
         % Update waypoints

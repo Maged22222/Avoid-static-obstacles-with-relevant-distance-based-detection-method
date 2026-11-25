@@ -62,7 +62,7 @@ colseToCollision = 0;
 ikInitGuess = config;
 
 figure;
-show(puma, puma.homeConfiguration, "Visuals", "off", "Collisions", "on", 'Frames', 'off', 'PreservePlot', false);
+show(puma, puma.homeConfiguration, "Visuals", "on", "Collisions", "off", 'Frames', 'off', 'PreservePlot', false);
 hold on;
 show(obstacle);
 plot3(taskPos(1, :), taskPos(2, :), taskPos(3, :), 'b-', 'LineWidth', 1.5);
@@ -79,10 +79,10 @@ jointJerks = zeros(numel(timeVector), numJoints);
 %% Main Loop: Dynamic Trajectory Update
 for tIdx = 1:numel(timeVector)
     % Dynamic waypoint update and replanning based on imaginary obstacle intersection (just with eeName = 'link7')
-    [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
-        updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
-                               newwaypoints, endPoint, intersectwaypoints, ...
-                               intersectwaypointTimes, timeVector, eeName);
+    %[taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
+     %   updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
+     %                          newwaypoints, endPoint, intersectwaypoints, ...
+      %                         intersectwaypointTimes, timeVector, eeName);
 
     % Compute target pose
     tgtPose = trvec2tform(taskPos(:, tIdx)');
