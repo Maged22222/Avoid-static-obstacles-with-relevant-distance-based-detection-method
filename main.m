@@ -3,7 +3,7 @@
 clc, close all
 
 % Start timing
-tic; % Start the timer
+tic; 
 
 % Load PUMA robot model
 puma = loadrobot('puma560', 'DataFormat', 'row');
@@ -25,6 +25,10 @@ dt = 0.01; % Time step
 desiredSpeed = 1; % Desired speed (m/s)
 timeVector = 0:dt:desiredSpeed; % Initial time vector
 obstacleCaught = false; % Flag for dynamic obstacle catching via imaginary obstacle
+
+trajectoryTypes = {'clamped', 'second', 'periodic', 'variational', 'not-a-knot'};
+typeIdx = 1; 
+selectedType = trajectoryTypes{typeIdx};
 
 % Initial waypoints
 startPoint = [0.6; -0.2; 0.6];
@@ -78,11 +82,6 @@ jointJerks = zeros(numel(timeVector), numJoints);
 
 %% Main Loop: Dynamic Trajectory Update
 for tIdx = 1:numel(timeVector)
-    % Dynamic waypoint update and replanning based on imaginary obstacle intersection (just with eeName = 'link7')
-    %[taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, obstacleCaught] = ...
-     %   updateDynamicWaypoints(tIdx, imagnaryobstacle, obstacleCaught, taskPos, taskVel, taskAcc, ...
-     %                          newwaypoints, endPoint, intersectwaypoints, ...
-      %                         intersectwaypointTimes, timeVector, eeName);
 
     % Compute target pose
     tgtPose = trvec2tform(taskPos(:, tIdx)');
@@ -109,7 +108,7 @@ for tIdx = 1:numel(timeVector)
                                  colseToCollision, imagnaryobstacle, obstacle, config, ...
                                  rowsToCheck, colsToCheck, endPoint, ...
                                  taskPos, taskVel, taskAcc, intersectwaypoints, ...
-                                 intersectwaypointTimes, timeVector);
+                                 intersectwaypointTimes, timeVector,selectedType);
 
     % Update robot states (positions, velocities, accelerations, jerks) and visualize
     [ikInitGuess, jointConfigs, jointVelocities, jointAccelerations, jointJerks] = ...

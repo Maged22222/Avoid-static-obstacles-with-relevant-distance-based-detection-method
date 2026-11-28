@@ -9,7 +9,7 @@ function newLinkEndpointfirst = calculateNewLinkEndpoint(puma, config, witnessPt
         obstacleContactPoint(:, i) = witnessPts2((3 * rowsToCheck(:, 2) - 2) + (i - 1), (2 * colsToCheck(:, 2) - 1) + 1);
     end
 
-    % Get the position of joint 7 in the world frame
+   
     joint7Transform = getTransform(puma, config, 'link7'); 
     joint7Position = tform2trvec(joint7Transform); 
 
@@ -18,18 +18,18 @@ function newLinkEndpointfirst = calculateNewLinkEndpoint(puma, config, witnessPt
 
     distanceDifference = distanceObstacle - distanceRobot; 
 
-    % If Distance Difference is NaN, let it equal 0
+ 
     if isnan(distanceDifference)
         distanceDifference = 0;
     end
     disp(['Distance Difference: ', num2str(distanceDifference)]);
 
-    % Handle NaN contact points when shapes penetrate/overlap
+
     if any(isnan(robotContactPoint))
         robotContactPoint = obstacletPosition(1:3, end)';
     end
 
-    % Visualize the contact points if valid
+
     if ~any(isnan(robotContactPoint))
         plot3(robotContactPoint(1), robotContactPoint(2), robotContactPoint(3), 'ro', 'MarkerSize', 10, 'LineWidth', 10);
     end

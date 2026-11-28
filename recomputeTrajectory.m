@@ -1,4 +1,4 @@
-function [ taskPos,taskVel,taskAcc] = recomputeTrajectory(taskPos, taskVel, taskAcc, waypoints, timeVector,tIdx,timeVectorall)
+function [ taskPos,taskVel,taskAcc] = recomputeTrajectory(taskPos, taskVel, taskAcc, waypoints, timeVector,tIdx,timeVectorall,selectedType)
    
      currentVel=taskVel(:, tIdx:end);
      currentAcc= taskAcc(:, tIdx:end);    
@@ -36,9 +36,6 @@ PointsBTWwaypointsTimes = ones(1,numel( newTimeVector)).* equvelenttime;
 
 %% Use spline interpolation 
 
-trajectoryTypes = {'clamped', 'second', 'periodic', 'variational', 'not-a-knot'};
-typeIdx = 1; % 1 for 'clamped', 2 for 'second', 3 for 'periodic', 4 for 'variational', 5 for 'not-a-knot'
-selectedType = trajectoryTypes{typeIdx};
 [splineX, splineY, splineZ] = make_spline_switch(internewWaypointTimes, internewWaypoints, selectedType, [0 0]);
 
 % Evaluate the position 

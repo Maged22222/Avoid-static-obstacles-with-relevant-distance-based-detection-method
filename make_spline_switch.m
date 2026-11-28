@@ -1,16 +1,4 @@
 function [splineX, splineY, splineZ] = make_spline_switch(internewWaypointTimes, internewWaypoints, bc_type, bc_values)
-% MAKE_SPLINE_SWITCH Generates cubic splines with selectable boundary conditions
-%
-% Supported bc_type:
-%   'clamped'     - Clamped (complete) spline with specified first derivatives [bc_values(1), bc_values(2)]
-%   'second'      - Specified second derivatives [bc_values(1), bc_values(2)] (default [0, 0] for natural spline)
-%   'periodic'    - Periodic spline (requires first and last waypoint to match)
-%   'variational' - Natural / variational spline (zero second derivatives at ends)
-%   'not-a-knot'  - Not-a-knot spline (default spline end conditions)
-
-    if nargin < 4 || isempty(bc_values)
-        bc_values = [0, 0];
-    end
 
     switch lower(bc_type)
         case 'second'
