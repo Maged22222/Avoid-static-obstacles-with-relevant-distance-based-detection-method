@@ -1,52 +1,64 @@
-function tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstaclePose, endPoint)
+function tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle, endPoint)
 
-
-
-    % Extract robot contact point from witness points
     robotContactPoint = zeros(1, 3);
     for i = 1:3
         robotContactPoint(:, i) = witnessPts2((3 * rowsToCheck(:, 2) - 2) + (i - 1), (2 * colsToCheck(:, 2) - 1));
     end
 
-    % Get joint 7 (link7) position in the world frame
-    joint7Transform = getTransform(puma, config, 'link7');
-    joint7Position = tform2trvec(joint7Transform);
+    if isobject(obstacle) || isstruct(obstacle)
+        obsCenter = obstacle.Pose(1:3, 4)';
+        obstacleRadius = obstacle.Radius;
+    else
+        obsCenter = obstacle(1:3, 4)';
+        obstacleRadius = 0.05;
+    end
 
-    % Center of the obstacle
-    obsCenter = obstaclePose(1:3, 4)';
-
-    % Fallback if witness points contain NaN (penetration condition)
     if any(isnan(robotContactPoint))
         robotContactPoint = obsCenter;
     end
 
-    % Step 1: Calculate distanceRobot
-    distanceRobot = norm(joint7Position - robotContactPoint);
-    if distanceRobot == 0 || isnan(distanceRobot)
-        distanceRobot = 0.2; % Safe default offset if touching obstacle center
+    % Distance (x) from center of obstacle to link7
+    joint7Transform = getTransform(puma, config, 'link7');
+    joint7Position = tform2trvec(joint7Transform);
+    vecX = joint7Position - obsCenter;
+    x = norm(vecX); %#ok<NASGU>
+
+    if norm(vecX) < 1e-6 || any(isnan(vecX))
+        vecX = [1, 0, 0];
     end
 
-    % Step 2: Vector representing distanceRobot direction
-    v = joint7Position - robotContactPoint;
-    if norm(v) == 0 || any(isnan(v))
-        v = [1, 0, 0];
+    % Compute the longest distance (L) at the robot where the contact is
+    bodyIdx = rowsToCheck(:, 2);
+    linkOrigin = tform2trvec(getTransform(puma, config, puma.BodyNames{bodyIdx}));
+    distToLink7 = norm(joint7Position - robotContactPoint);
+    distToLinkOrigin = norm(linkOrigin - robotContactPoint);
+    L = max(distToLink7, distToLinkOrigin);
+
+    if L == 0 || isnan(L)
+        L = 0.2;
     end
 
-    % Compute perpendicular direction
-    u_perp = cross(v, [0, 0, 1]);
+    % Increase L by 0.2*L + radius of obstacle
+    totalDistance = L + 0.2 * L + obstacleRadius;
+
+    % Compute unit vector perpendicular to X
+    u_perp = cross(vecX, [0, 0, 1]);
     if norm(u_perp) < 1e-6
-        u_perp = cross(v, [0, 1, 0]);
+        u_perp = cross(vecX, [0, 1, 0]);
     end
     u_perp = u_perp / norm(u_perp);
 
-    % Step 3: Line from the center of obstacle with total length equal to distanceRobot
-    cand1 = obsCenter + distanceRobot * u_perp;
-    cand2 = obsCenter - distanceRobot * u_perp;
+    % Line from the center of obstacle perpendicular to X with length totalDistance
+    cand1 = obsCenter + totalDistance * u_perp;
+    cand2 = obsCenter - totalDistance * u_perp;
 
-    % Select the candidate direction that advances towards endPoint
-    if norm(cand1 - endPoint(:)') <= norm(cand2 - endPoint(:)')
-        tragetPosition = cand1;
+    if nargin >= 7 && ~isempty(endPoint)
+        if norm(cand1 - endPoint(:)') <= norm(cand2 - endPoint(:)')
+            tragetPosition = cand1;
+        else
+            tragetPosition = cand2;
+        end
     else
-        tragetPosition = cand2;
+        tragetPosition = cand1;
     end
 end

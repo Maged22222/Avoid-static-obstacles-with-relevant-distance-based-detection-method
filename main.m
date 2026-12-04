@@ -20,8 +20,9 @@ dt = 0.01;
 desiredSpeed = 1; 
 timeVector = 0:dt:desiredSpeed; 
 obstacleCaught = false; 
+% Trajectory type
 trajectoryTypes = {'clamped', 'second', 'periodic', 'variational', 'not-a-knot'};
-typeIdx = 1; 
+typeIdx = 2; 
 selectedType = trajectoryTypes{typeIdx};
 
 % Initial waypoints
@@ -30,14 +31,13 @@ endPoint = [-0.5; -0.5; 0.65];
 waypoints = [startPoint, endPoint];
 intersectwaypoints = [];
 intersectwaypointTimes = [];
-newwaypoints(:, 1) = [0.307808752400732; -0.279688522072528; 0.633524559646064];
-newwaypoints(:, 2) = [0.111111111111111; -0.333333333333333; 0.708824762600666];
-newWaypoint = [-0.5; -0.3; 0.65];
 
 % Define obstacle
-obstacle = collisionSphere(0.05); 
+obstacle.Radius=0.05;
+detection_distance=0.3;
+obstacle = collisionSphere(obstacle.Radius); 
 obstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); 
-imagnaryobstacle = collisionSphere(0.3); 
+imagnaryobstacle = collisionSphere(detection_distance); 
 imagnaryobstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); 
 rowsToCheck = [2, 3]; 
 colsToCheck = [7, 8]; 

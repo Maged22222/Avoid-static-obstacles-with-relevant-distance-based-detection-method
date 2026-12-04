@@ -16,11 +16,10 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
             [isCollision2, sepDist, witnessPts2] = checkCollision(puma, jointConfigs(tIdx-1, :), {obstacle}, 'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
         end
 
-        tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle.Pose, endPoint);
+        tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle, endPoint);
 
-        %newLinkEndpoint = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
+        %tragetPosition = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
         
-        % Update waypoints
         waypoints = [taskPos(:, tIdx), tragetPosition', endPoint]; 
 
         plot3(waypoints(1), waypoints(2), waypoints(3), 'ro', 'MarkerSize', 10, 'LineWidth', 10);
