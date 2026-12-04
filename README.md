@@ -3,24 +3,27 @@
 ## Core Idea
 This code is used to expect the easiest path to avoid static obstacles relative to the distance.
 
-The simulation plans a smooth initial task-space trajectory for a 6-DOF PUMA 560 robotic manipulator from a start point to an end point. Using a larger virtual detection sphere (`imagnaryobstacle`) around the real obstacle (`obstacle`), the robot detects impending collisions early, computes a dynamic detour waypoint in the horizontal plane at a configurable safe distance (`safeditance`) away from the obstacle and furthest from the robot, and smoothly replans the remaining trajectory using cubic spline interpolation.
+The simulation plans a smooth initial task-space trajectory for a 6-DOF PUMA 560 robotic manipulator from a start point to an end point and dynamically replans the path whenever an obstacle is detected.
 
-## How It Works
-1. **Initial Trajectory**: Generates a smooth quintic polynomial trajectory (`quinticpolytraj`) between `startPoint` and `endPoint` in task space.
-2. **Inverse Kinematics & Collision Monitoring**: At each time step, solves IK for `link7` and checks for collisions against the virtual detection sphere first, then the actual obstacle.
-3. **Dynamic Detour Generation**: When a collision is detected, `calculateDynamicTargetPosition` computes a horizontal vector perpendicular to the obstacle-to-`link7` direction, extends it by `safeditance`, and selects the side furthest from the robot's contact point.
-4. **Spline Replanning**: `recomputeTrajectory` builds a smooth spline through the current position, detour target, and `endPoint` using the boundary condition selected in `main.m` (`clamped`, `second`, `periodic`, `variational`, or `not-a-knot`).
-5. **Visualization & Analysis**: Animates the PUMA 560 in 3D and plots task-space and joint-space positions, velocities, accelerations, and jerks.
+## Obstacle Avoidance Methodology
+1. **Two-Stage Proximity Detection**:
+   - A larger virtual sphere (`imagnaryobstacle`, radius `detection_distance`) surrounds the real obstacle (`obstacle`).
+   - During motion, the robot first checks collisions against the virtual sphere to detect an approaching obstacle early, before switching to check against the actual obstacle.
 
-## File Structure
-- `main.m` — Main simulation script, parameters (`safeditance`, `detection_distance`, `typeIdx` / `selectedType`), and execution loop.
-- `handleCollisionAvoidance.m` — Detects collisions, triggers detour calculation, and invokes trajectory replanning.
-- `calculateDynamicTargetPosition.m` — Computes the perpendicular detour waypoint in the horizontal plane at `safeditance`.
-- `calculateNewLinkEndpoint.m` — Computes link endpoint offsets from contact witness points.
-- `recomputeTrajectory.m` — Replans the remaining trajectory using spline interpolation.
-- `make_spline_switch.m` — Builds cubic splines (`csape`) for the selected boundary condition type.
-- `updateRobotStateAndPlot.m` — Updates joint states (position, velocity, acceleration, jerk) and refreshes the 3D robot plot.
-- `PlotDynamicTrajectoriesNumericalDifferentiation.m` — Plots task-space and joint-space kinematics via numerical differentiation.
+2. **Contact Extraction & Direction Vector**:
+   - When a collision is detected on the monitored robot link, the closest contact point on the robot (`robotContactPoint`) is extracted from the collision witness points.
+   - A direction vector $\vec{X}$ is formed from the center of the obstacle to the end-effector (`link7`):
+     $$\vec{X} = P_{\text{link7}} - P_{\text{obstacle}}$$
+
+3. **Horizontal Perpendicular Detour**:
+   - To restrict the 3D perpendicular directions around $\vec{X}$ to a single plane, a unit vector $\hat{u}_{\perp}$ perpendicular to $\vec{X}$ is computed in the horizontal plane ($\vec{X} \times [0, 0, 1]$).
+   - Two candidate detour points are generated from the obstacle center at distance `safeditance`:
+     $$P_{\text{cand1}} = P_{\text{obstacle}} + d_{\text{safe}} \cdot \hat{u}_{\perp}, \quad P_{\text{cand2}} = P_{\text{obstacle}} - d_{\text{safe}} \cdot \hat{u}_{\perp}$$
+   - The candidate **furthest from the robot** (`robotContactPoint`) is selected as the dynamic target position.
+
+4. **Online Spline Replanning**:
+   - The remaining trajectory is immediately updated with three waypoints: `[current position, dynamic target position, endPoint]`.
+   - A smooth cubic spline (`csape`) is fitted through these waypoints using the boundary condition selected in `main.m` (`clamped`, `second`, `periodic`, `variational`, or `not-a-knot`), and its first and second derivatives provide continuous velocity and acceleration profiles.
 
 ## Usage
 1. Open MATLAB and navigate to this directory.
