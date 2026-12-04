@@ -14,13 +14,9 @@ The simulation plans a smooth initial task-space trajectory for a 6-DOF PUMA 560
 
 ## Obstacle Avoidance Methodology
 1. **Early Detection**: A larger virtual safety sphere surrounds the real obstacle to detect an approaching collision before contact occurs.
-2. **Direction Vector**: At the moment of detection, a vector $\vec{X}$ is formed from the obstacle center $P_o$ to the end-effector $P_e$:
-   $$\vec{X} = P_e - P_o$$
-3. **Horizontal Perpendicular Detour**: A unit vector $\hat{u}_{\perp}$ perpendicular to $\vec{X}$ is computed in the horizontal plane ($\hat{u}_{\perp} = \frac{\vec{X} \times \hat{z}}{\|\vec{X} \times \hat{z}\|}$). Two candidate detour points are placed at a safe distance $d_s$ from the obstacle center:
-   $$P_1 = P_o + d_s \hat{u}_{\perp}, \quad P_2 = P_o - d_s \hat{u}_{\perp}$$
-   The candidate furthest from the robot's contact point $P_c$ is chosen as the detour target $P_t$:
-   $$P_t = \arg\max_{P \in \{P_1, P_2\}} \|P - P_c\|$$
-4. **Smooth Replanning**: A cubic spline is fitted through the current position, the detour target $P_t$, and the final goal, generating continuous position, velocity, and acceleration profiles around the obstacle.
+2. **Direction Vector**: At the moment of detection, a straight-line direction is taken from the center of the obstacle to the end-effector.
+3. **Horizontal Perpendicular Detour**: From the center of the obstacle, a horizontal direction perpendicular to that line is chosen, giving two opposite candidate points at a fixed safe distance away from the obstacle. Between these two points, the one furthest from the robot's contact point is selected as the detour target.
+4. **Smooth Replanning**: A cubic spline is fitted through the current position, the detour target, and the final goal, generating continuous position, velocity, and acceleration profiles around the obstacle.
 
 ## Usage
 1. Open MATLAB and navigate to this directory.
