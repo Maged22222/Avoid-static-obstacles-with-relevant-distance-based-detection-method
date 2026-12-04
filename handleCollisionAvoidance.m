@@ -3,7 +3,7 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
                              colseToCollision, imagnaryobstacle, obstacle, config, ...
                              rowsToCheck, colsToCheck, endPoint, ...
                              taskPos, taskVel, taskAcc, intersectwaypoints, ...
-                             intersectwaypointTimes, timeVector,selectedType)
+                             intersectwaypointTimes, timeVector, selectedType, safeditance)
 
 
     if any(isCollision) && hasNaN
@@ -16,9 +16,7 @@ function [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes,
             [isCollision2, sepDist, witnessPts2] = checkCollision(puma, jointConfigs(tIdx-1, :), {obstacle}, 'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
         end
 
-        tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle, endPoint);
-
-        %tragetPosition = calculateNewLinkEndpoint(puma, config, witnessPts2, rowsToCheck, colsToCheck, tragetPosition, obstacle.Pose);
+        tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstacle, endPoint, safeditance);
         
         waypoints = [taskPos(:, tIdx), tragetPosition', endPoint]; 
 

@@ -5,7 +5,7 @@ function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeN
     numWaypoints = size(waypoints, 2);
     eePositions = zeros(3, numTimeSteps); 
     eeOrientations = zeros(3, numTimeSteps); 
-p
+
     for tIdx = 1:numTimeSteps
         jointConfig = q(:, tIdx)';
 

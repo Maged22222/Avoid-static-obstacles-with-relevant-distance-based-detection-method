@@ -32,9 +32,12 @@ waypoints = [startPoint, endPoint];
 intersectwaypoints = [];
 intersectwaypointTimes = [];
 
+% simulation detections parameters
+detection_distance=0.3;
+safeditance = 3 * obstacle.Radius;
+
 % Define obstacle
 obstacle.Radius=0.05;
-detection_distance=0.3;
 obstacle = collisionSphere(obstacle.Radius); 
 obstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); 
 imagnaryobstacle = collisionSphere(detection_distance); 
@@ -81,15 +84,15 @@ for tIdx = 1:numel(timeVector)
     subMatrix = sepDist(rowsToCheck(:, 2), colsToCheck(:, 2));
     hasNaN = any(isnan(subMatrix), 'all');
 
-    % Handle collision detection and trajectory adjustment
+    % Handle collision detection 
     [taskPos, taskVel, taskAcc, intersectwaypoints, intersectwaypointTimes, colseToCollision] = ...
         handleCollisionAvoidance(isCollision, hasNaN, tIdx, puma, jointConfigs, eeName, ...
                                  colseToCollision, imagnaryobstacle, obstacle, config, ...
                                  rowsToCheck, colsToCheck, endPoint, ...
                                  taskPos, taskVel, taskAcc, intersectwaypoints, ...
-                                 intersectwaypointTimes, timeVector,selectedType);
+                                 intersectwaypointTimes, timeVector, selectedType, safeditance);
 
-    % Update robot states (positions, velocities, accelerations, jerks) and visualize
+    % Update robot states and visualize
     [ikInitGuess, jointConfigs, jointVelocities, jointAccelerations, jointJerks] = ...
         updateRobotStateAndPlot(info, config, ikInitGuess, jointConfigs, ...
                                 jointVelocities, jointAccelerations, jointJerks, ...
