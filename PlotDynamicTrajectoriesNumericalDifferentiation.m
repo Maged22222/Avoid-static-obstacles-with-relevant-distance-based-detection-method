@@ -1,82 +1,61 @@
 function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeName, angleThreshold, waypoints, waypointTimes)
    
-    % Initialize task-space trajectory storage
     numTimeSteps = numel(trajTimes);
     numJoints = size(q, 1);
     numWaypoints = size(waypoints, 2);
     eePositions = zeros(3, numTimeSteps); 
     eeOrientations = zeros(3, numTimeSteps); 
-
-    % Compute forward kinematics for each time step
+p
     for tIdx = 1:numTimeSteps
-        % Get the joint configuration at the current time step
-        jointConfig = q(:, tIdx)'; % Joint positions at time tIdx (row vector)
+        jointConfig = q(:, tIdx)';
 
-        % Compute the end-effector pose using forward kinematics
         eePose = getTransform(puma, jointConfig, eeName);
 
-        % Extract position (x, y, z) from the transformation matrix
         eePositions(:, tIdx) = tform2trvec(eePose);
 
-        % Extract orientation (roll, pitch, yaw) from the transformation matrix
-        eeOrientations(:, tIdx) = tform2eul(eePose); % Orientation in ZYX Euler angles
+        eeOrientations(:, tIdx) = tform2eul(eePose);
     end
 
-    % Set small angles to zero
     eePositions(abs(eePositions) < angleThreshold) = 0;
     eeOrientations(abs(eeOrientations) < angleThreshold) = 0;
 
-    % Compute task-space velocity and acceleration (numerical differentiation)
-    dt = mean(diff(trajTimes)); % Time step
-    windowSize = 5; % Moving average window size
-    eeVelocities = diff(eePositions, 1, 2) / dt; % Velocity (x, y, z)
-    %eeVelocities = movmean(eeVelocities, windowSize, 2);
+    dt = mean(diff(trajTimes));
+    windowSize = 5;
+    eeVelocities = diff(eePositions, 1, 2) / dt;
     eeVelocities = [zeros(3, 1),  eeVelocities];
 
-    eeAngularVelocities = diff(eeOrientations, 1, 2) / dt; % Angular velocity (roll, pitch, yaw)
-    %eeAngularVelocities = movmean(eeAngularVelocities, windowSize, 2);
+    eeAngularVelocities = diff(eeOrientations, 1, 2) / dt;
     eeAngularVelocities = [zeros(3, 1), eeAngularVelocities];
 
-    eeAccelerations = diff(eeVelocities, 1, 2) / dt; % Acceleration (x, y, z)
-    %eeAccelerations = movmean(eeAccelerations, windowSize, 2);
+    eeAccelerations = diff(eeVelocities, 1, 2) / dt;
     eeAccelerations = [zeros(3, 1),   eeAccelerations];
 
-    eeAngularAccelerations = diff(eeAngularVelocities, 1, 2) / dt; % Angular acceleration (roll, pitch, yaw)
-    %eeAngularAccelerations = movmean(eeAngularAccelerations, windowSize, 2);
+    eeAngularAccelerations = diff(eeAngularVelocities, 1, 2) / dt;
     eeAngularAccelerations = [zeros(3, 1),   eeAngularAccelerations];
 
     eejerks=  diff( eeAccelerations, 1, 2) / dt;
-    %eejerks = movmean(eejerks, windowSize, 2);
     eejerks = [zeros(3, 1), eejerks];
 
     eeAngularjerks= diff( eeAngularAccelerations, 1, 2) / dt;
-    %eeAngularjerks = movmean( eeAngularjerks, windowSize, 2);
     eeAngularjerks = [zeros(3, 1), eeAngularjerks];
 
-    % Compute joint velocities and accelerations
     jointVelocities = diff(q, 1, 2) / dt;
-    %jointVelocities = movmean(jointVelocities, windowSize, 2);
-    jointVelocities = [zeros(numJoints, 1), jointVelocities]; % Pad with zeros for the first time step
+    jointVelocities = [zeros(numJoints, 1), jointVelocities];
 
     jointAccelerations = diff(jointVelocities, 1, 2) / dt;
-    %jointAccelerations = movmean(jointAccelerations, windowSize, 2);
-    jointAccelerations = [zeros(numJoints, 1), jointAccelerations]; % Pad with zeros for the first time step
+    jointAccelerations = [zeros(numJoints, 1), jointAccelerations];
 
     jointJerks=diff( jointAccelerations, 1, 2) / dt;
-    %jointJerks = movmean( jointJerks, windowSize, 2);
-    jointJerks = [zeros(numJoints, 1),  jointJerks]; % Pad with zeros for the first time step
+    jointJerks = [zeros(numJoints, 1),  jointJerks];
 
-    
-    % Adjust time vectors for velocity and acceleration
-    trajTimesVel = trajTimes; % Time vector for velocity
-    trajTimesAcc = trajTimes; % Time vector for acceleration
+    trajTimesVel = trajTimes;
+    trajTimesAcc = trajTimes;
 
-    % Plot task-space position trajectory
     figure;
     subplot(3, 1, 1);
     plot(trajTimes, eePositions(1, :), 'LineWidth', 1.5);
     for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
     end
     title('End-Effector X Position');
     xlabel('Time (s)');
@@ -97,7 +76,6 @@ function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeN
     ylabel('Z (m)');
     grid on;
 
-    % Plot task-space velocity trajectory
     figure;
     subplot(3, 1, 1);
     plot(trajTimesVel, eeVelocities(1, :), 'LineWidth', 1.5);
@@ -120,7 +98,6 @@ function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeN
     ylabel('Velocity Z (m/s)');
     grid on;
 
-    % Plot task-space acceleration trajectory
     figure;
     subplot(3, 1, 1);
     plot(trajTimesAcc, eeAccelerations(1, :), 'LineWidth', 1.5);
@@ -143,13 +120,11 @@ function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeN
     ylabel('Acceleration Z (m/s^2)');
     grid on;
 
-    
-% Plot task-space orientation position trajectory 
 figure;
 subplot(3, 1, 1);
 plot(trajTimes, (eeOrientations(1, :)), 'LineWidth', 1.5);
 for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
  end
 title('End-Effector Roll');
 xlabel('Time (s)');
@@ -159,7 +134,7 @@ grid on;
 subplot(3, 1, 2);
 plot(trajTimes,(eeOrientations(2, :)), 'LineWidth', 1.5);
 for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
  end
 title('End-Effector Pitch');
 xlabel('Time (s)');
@@ -169,14 +144,13 @@ grid on;
 subplot(3, 1, 3);
 plot(trajTimes, (eeOrientations(3, :)), 'LineWidth', 1.5);
 for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
  end
 title('End-Effector Yaw');
 xlabel('Time (s)');
 ylabel('Yaw (°)');
 grid on;
 
-% Plot task-space  orientation velocity trajectory
 figure;
 subplot(3, 1, 1);
 plot(trajTimesVel, eeAngularVelocities(1, :), 'LineWidth', 1.5);
@@ -199,7 +173,6 @@ xlabel('Time (s)');
 ylabel(' Angular Velocity Yaw (m/s)');
 grid on;
 
-% Plot task-space  orientation acceleration trajectory
 figure;
 subplot(3, 1, 1);
 plot(trajTimesAcc, eeAngularAccelerations(1, :), 'LineWidth', 1.5);
@@ -222,13 +195,11 @@ xlabel('Time (s)');
 ylabel('Angular Acceleration Yaw (m/s^2)');
 grid on;
 
-
-    % 3D Plot of the end-effector trajectory in task space
     figure;
     plot3(eePositions(1, :), eePositions(2, :), eePositions(3, :), 'b-', 'LineWidth', 1.5);
     hold on;
     if ~isempty(waypoints)
-      plot3(waypoints(1, :), waypoints(2, :), waypoints(3, :), 'ro', 'MarkerSize', 6); % Mark waypoints
+      plot3(waypoints(1, :), waypoints(2, :), waypoints(3, :), 'ro', 'MarkerSize', 6);
     end
     title('End-Effector Task-Space Trajectory');
     xlabel('X (m)');
@@ -237,42 +208,37 @@ grid on;
     grid on;
     legend('Trajectory', 'Waypoints');
 
-    % Plot joint-space results
     for i = 1:numJoints
         figure;
 
-        % Plot joint position
         subplot(3, 1, 1);
         hold on;
         plot(trajTimes, q(i, 1:numel(trajTimes)), 'LineWidth', 1.5);
         for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
         end
-       % plot(waypointTimes, jointWaypoints(i, :), 'ro', 'MarkerSize', 2); % Mark waypoints
         title(['Joint ', num2str(i), ' Position']);
         xlabel('Time (s)');
         ylabel('Position (rad)');
         legend('Trajectory', 'Waypoints');
         grid on;
 
-        % Plot joint velocity
         subplot(3, 1, 2);
         hold on;
         plot(trajTimes, jointVelocities(i,  1:numel(trajTimes)), 'LineWidth', 1.5);
         for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
         end
         title(['Joint ', num2str(i), ' Velocity']);
         xlabel('Time (s)');
         ylabel('Velocity (rad/s)');
         grid on;
 
-        % Plot joint acceleration
         subplot(3, 1, 3);
         hold on;
         plot(trajTimes, jointAccelerations(i,  1:numel(trajTimes)), 'LineWidth', 1.5);
         for wIdx = 1:numWaypoints
-            xline(waypointTimes(wIdx), 'k--'); % Mark waypoint times
+            xline(waypointTimes(wIdx), 'k--');
         end
         title(['Joint ', num2str(i), ' Acceleration']);
         xlabel('Time (s)');
@@ -280,7 +246,6 @@ grid on;
         grid on;
     end
 
-    % Joint-Space Plots
 figure;
 plot(trajTimes, q(:,1:numel(trajTimes)), 'LineWidth', 1.5);
 title('Joint Positions');
@@ -305,10 +270,8 @@ ylabel('Acceleration (rad/s^2)');
 legend(arrayfun(@(x) sprintf('Joint %d', x), 1:numJoints, 'UniformOutput', false));
 grid on;
 
-% Adjust time vector for jerk (exclude the first two time steps)
 timeVectorJerk =trajTimes(1:end);
 
-% Plot joint-space jerk
 figure;
 plot(timeVectorJerk, jointJerks(:,1:numel(trajTimes)), 'LineWidth', 1.5);
 title('Joint-Space Jerks');
@@ -317,7 +280,6 @@ ylabel('Jerk (rad/s^3)');
 legend(arrayfun(@(x) sprintf('Joint %d', x), 1:numJoints, 'UniformOutput', false));
 grid on;
 
-% Task-Space Plots
 figure;
 plot(trajTimes,  eePositions(1, :), 'r', 'LineWidth', 1.5); hold on;
 plot(trajTimes,  eePositions(2, :), 'g', 'LineWidth', 1.5);
@@ -328,7 +290,6 @@ ylabel('Position (m)');
 legend('X', 'Y', 'Z');
 grid on;
 
-% Task-Space Plots
 figure;
 plot(trajTimes,  eeOrientations(1, :), 'r', 'LineWidth', 1.5); hold on;
 plot(trajTimes,   eeOrientations(2, :), 'g', 'LineWidth', 1.5);
@@ -339,7 +300,6 @@ ylabel('Position (m)');
 legend('Roll', 'Pitch', 'Yaw');
 grid on;
 
-% Task-Space Plots
 figure;
 plot(trajTimes,  eeVelocities(1, :), 'r', 'LineWidth', 1.5); hold on;
 plot(trajTimes,   eeVelocities(2, :), 'g', 'LineWidth', 1.5);

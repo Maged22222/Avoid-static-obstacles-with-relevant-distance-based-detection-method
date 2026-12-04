@@ -1,4 +1,3 @@
-
 %% Setup
 clc, close all
 
@@ -7,12 +6,8 @@ tic;
 
 % Load PUMA robot model
 puma = loadrobot('puma560', 'DataFormat', 'row');
-
-% Define end effector name
 eeName = 'link7';
-
-% Define threshold for small angles
-angleThreshold = 0.000001;
+angleThreshold = 0.0001;
 
 % Define IK
 ik = inverseKinematics('RigidBodyTree', puma);
@@ -21,11 +16,10 @@ ikInitGuess = puma.homeConfiguration;
 numJoints = numel(puma.homeConfiguration);
 
 % Simulation parameters
-dt = 0.01; % Time step
-desiredSpeed = 1; % Desired speed (m/s)
-timeVector = 0:dt:desiredSpeed; % Initial time vector
-obstacleCaught = false; % Flag for dynamic obstacle catching via imaginary obstacle
-
+dt = 0.01; 
+desiredSpeed = 1; 
+timeVector = 0:dt:desiredSpeed; 
+obstacleCaught = false; 
 trajectoryTypes = {'clamped', 'second', 'periodic', 'variational', 'not-a-knot'};
 typeIdx = 1; 
 selectedType = trajectoryTypes{typeIdx};
@@ -36,30 +30,22 @@ endPoint = [-0.5; -0.5; 0.65];
 waypoints = [startPoint, endPoint];
 intersectwaypoints = [];
 intersectwaypointTimes = [];
-
 newwaypoints(:, 1) = [0.307808752400732; -0.279688522072528; 0.633524559646064];
 newwaypoints(:, 2) = [0.111111111111111; -0.333333333333333; 0.708824762600666];
 newWaypoint = [-0.5; -0.3; 0.65];
 
 % Define obstacle
-obstacle = collisionSphere(0.05); % Example: a sphere with radius 0.05
-obstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); % Set obstacle position
-
-imagnaryobstacle = collisionSphere(0.3); % Example: a sphere with radius 0.05
-imagnaryobstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); % Set obstacle position
-
-rowsToCheck = [2, 3]; % Rows to check
-colsToCheck = [7, 8]; % Columns to check
-
-% Add collision objects to the robot links
-boxDimensions = [0.3, 0.1, 0.2]; % Length, width, height of the box
-boxTransform = trvec2tform([0.25, 0, -0.05]); % Position of the box in the local frame
-%addCollision(puma.Bodies{3}, 'box', boxDimensions, boxTransform);
+obstacle = collisionSphere(0.05); 
+obstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); 
+imagnaryobstacle = collisionSphere(0.3); 
+imagnaryobstacle.Pose = trvec2tform([-0.1, -0.4, 0.6]); 
+rowsToCheck = [2, 3]; 
+colsToCheck = [7, 8]; 
 colseToCollision = 0;
-
-% Initialize trajectory
 %% Generate a smooth trajectory between start and end points
 [taskPos, taskVel, taskAcc] = quinticpolytraj([startPoint, endPoint], [0, desiredSpeed], timeVector);
+
+
 %% Visualization setup
 
 [config, info] = ik(eeName, trvec2tform(taskPos(:, 1)'), ikWeights, ikInitGuess);
@@ -82,11 +68,7 @@ jointJerks = zeros(numel(timeVector), numJoints);
 
 %% Main Loop: Dynamic Trajectory Update
 for tIdx = 1:numel(timeVector)
-
-    % Compute target pose
     tgtPose = trvec2tform(taskPos(:, tIdx)');
-
-    % Solve IK
     [config, info] = ik(eeName, tgtPose, ikWeights, ikInitGuess);
 
     % Check for collisions
@@ -96,10 +78,7 @@ for tIdx = 1:numel(timeVector)
         [isCollision, sepDist, witnessPts] = checkCollision(puma, config, {obstacle}, 'Exhaustive', 'on', 'SkippedSelfCollisions', 'adjacent');
     end
 
-    % Extract the submatrix for the specified rows and columns
     subMatrix = sepDist(rowsToCheck(:, 2), colsToCheck(:, 2));
-
-    % Check if there are any NaN values in the submatrix
     hasNaN = any(isnan(subMatrix), 'all');
 
     % Handle collision detection and trajectory adjustment
@@ -118,9 +97,7 @@ for tIdx = 1:numel(timeVector)
 end
 
 %% Plot Results
-
-% Stop timing
-elapsedTime = toc; % Stop the timer and get the elapsed time
+elapsedTime = toc; 
 disp(['Total Execution Time: ', num2str(elapsedTime), ' seconds']);
 
 PlotDynamicTrajectoriesNumericalDifferentiation(puma, jointConfigs', timeVector, eeName, angleThreshold, intersectwaypoints, intersectwaypointTimes);
