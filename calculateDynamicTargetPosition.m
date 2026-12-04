@@ -1,10 +1,6 @@
 function tragetPosition = calculateDynamicTargetPosition(puma, config, witnessPts2, rowsToCheck, colsToCheck, obstaclePose, endPoint)
-% CALCULATEDYNAMICTARGETPOSITION Generates a dynamic target position for collision avoidance
-%
-% Computes:
-%   1) distanceRobot = norm(joint7Position - robotContactPoint)
-%   2) A perpendicular line starting from obstacle center with length equal to distanceRobot
-%   3) tragetPosition as the end of this perpendicular line
+
+
 
     % Extract robot contact point from witness points
     robotContactPoint = zeros(1, 3);

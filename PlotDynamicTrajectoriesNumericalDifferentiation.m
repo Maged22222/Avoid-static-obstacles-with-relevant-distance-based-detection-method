@@ -4,8 +4,8 @@ function PlotDynamicTrajectoriesNumericalDifferentiation(puma, q, trajTimes, eeN
     numTimeSteps = numel(trajTimes);
     numJoints = size(q, 1);
     numWaypoints = size(waypoints, 2);
-    eePositions = zeros(3, numTimeSteps); % End-effector positions (x, y, z)
-    eeOrientations = zeros(3, numTimeSteps); % End-effector orientations (roll, pitch, yaw)
+    eePositions = zeros(3, numTimeSteps); 
+    eeOrientations = zeros(3, numTimeSteps); 
 
     % Compute forward kinematics for each time step
     for tIdx = 1:numTimeSteps
